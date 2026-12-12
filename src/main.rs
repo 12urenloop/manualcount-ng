@@ -1,38 +1,98 @@
 use std::error::Error;
 
 use dear_app::{
-    AppConfig, DockingConfig,
-    imgui::{Condition, Ui},
-    run_ui,
+    AppConfig, Application, DockingConfig, RunError,
+    imgui::{Condition, DockLayout, DockLayoutApply, StyleVar, WindowFlags, WindowKey},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
     let config = AppConfig {
-        docking: DockingConfig::full_viewport(),
+        docking: DockingConfig::application_managed(),
         ..Default::default()
     };
-    let mut window = Window::new();
-
-    run_ui(config, move |ui| window.render(ui))?;
+    dear_app::run(config, AppState::default())?;
 
     Ok(())
 }
 
-struct Window {
+struct AppState {
     pub count: i32,
     pub open_count_win: bool,
+
+    windows: Windows,
 }
 
-impl Window {
-    pub fn new() -> Window {
-        Window {
-            count: 0,
-            open_count_win: false,
+impl Default for AppState {
+    fn default() -> Self {
+        Self {
+            count: Default::default(),
+            open_count_win: Default::default(),
+            windows: Windows::new(),
         }
     }
-    pub fn render(&mut self, ui: &Ui) {
-        ui.window("manualcount-ng")
-            .size([360.0, 180.0], Condition::FirstUseEver)
+}
+
+struct Windows {
+    pub sidebar: WindowKey,
+    pub main: WindowKey,
+}
+
+impl Windows {
+    pub fn new() -> Self {
+        Self {
+            sidebar: WindowKey::new("sidebar", "sidebar").expect("valid window key"),
+            main: WindowKey::new("main-view", "main view").expect("valid window key"),
+        }
+    }
+
+    pub fn layout(&self) -> DockLayout {
+        DockLayout::split(
+            dear_app::imgui::DockSplit::Right,
+            0.25,
+            DockLayout::tabs([&self.sidebar]),
+            DockLayout::tabs([&self.main]),
+        )
+    }
+}
+
+impl Application for AppState {
+    fn frame(&mut self, ctx: &mut dear_app::FrameContext<'_>) -> Result<(), dear_app::RunError> {
+        let ui = ctx.ui();
+        let addons = ctx.addons();
+        let viewport = ui.main_viewport();
+        let mut host_flags = WindowFlags::NO_TITLE_BAR
+            | WindowFlags::NO_RESIZE
+            | WindowFlags::NO_MOVE
+            | WindowFlags::NO_COLLAPSE
+            | WindowFlags::NO_BRING_TO_FRONT_ON_FOCUS
+            | WindowFlags::NO_NAV_FOCUS
+            | WindowFlags::NO_DOCKING
+            | WindowFlags::MENU_BAR;
+
+        let dock_flags = addons.docking().flags();
+
+        // Zero rounding/border and remove padding for a clean host window
+        let rounding = ui.push_style_var(StyleVar::WindowRounding(0.0));
+        let border = ui.push_style_var(StyleVar::WindowBorderSize(0.0));
+        let padding = ui.push_style_var(StyleVar::WindowPadding([0.0, 0.0]));
+
+        ui.dockspace()
+            .main_viewport()
+            .layout(&self.windows.layout(), DockLayoutApply::Replace)
+            .flags(dock_flags)
+            .build()
+            .map_err(|e| RunError::application(dear_app::ApplicationStage::Frame, e))?;
+
+        padding.end();
+        border.end();
+        rounding.end();
+
+        ui.window(&self.windows.sidebar).build(|| {
+            ui.menu_item("sidebar!!");
+        });
+
+        ui.window(&self.windows.main)
+            // .size([360.0, 180.0], Condition::FirstUseEver)
             // .opened(&mut self.open_button_win)
             .build(|| {
                 if ui.button("increase") {
@@ -50,5 +110,7 @@ impl Window {
                     ui.text(self.count.to_string());
                 });
         }
+
+        Ok(())
     }
 }
