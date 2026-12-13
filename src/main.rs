@@ -2,7 +2,11 @@ use std::error::Error;
 
 use dear_app::{
     AppConfig, Application, DockingConfig, RunError,
-    imgui::{Condition, DockLayout, DockLayoutApply, StyleVar, WindowFlags, WindowKey},
+    imgui::{
+        Condition, DockLayout, DockLayoutApply, DockNodeFlags, StyleVar, WindowClassDockNodeFlags,
+        WindowFlags, WindowKey,
+        sys::{ImGuiDockNodeFlags_NoDocking, ImGuiDockNodeFlags_NoTabBar},
+    },
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -47,7 +51,7 @@ impl Windows {
 
     pub fn layout(&self) -> DockLayout {
         DockLayout::split(
-            dear_app::imgui::DockSplit::Right,
+            dear_app::imgui::DockSplit::Left,
             0.25,
             DockLayout::tabs([&self.sidebar]),
             DockLayout::tabs([&self.main]),
@@ -58,18 +62,15 @@ impl Windows {
 impl Application for AppState {
     fn frame(&mut self, ctx: &mut dear_app::FrameContext<'_>) -> Result<(), dear_app::RunError> {
         let ui = ctx.ui();
-        let addons = ctx.addons();
-        let viewport = ui.main_viewport();
-        let mut host_flags = WindowFlags::NO_TITLE_BAR
-            | WindowFlags::NO_RESIZE
-            | WindowFlags::NO_MOVE
-            | WindowFlags::NO_COLLAPSE
-            | WindowFlags::NO_BRING_TO_FRONT_ON_FOCUS
-            | WindowFlags::NO_NAV_FOCUS
-            | WindowFlags::NO_DOCKING
-            | WindowFlags::MENU_BAR;
 
-        let dock_flags = addons.docking().flags();
+        let dock_flags = DockNodeFlags::from_bits_retain(
+            ImGuiDockNodeFlags_NoDocking | ImGuiDockNodeFlags_NoTabBar,
+        );
+        let win_flags = WindowFlags::NO_MOVE
+            | WindowFlags::NO_DECORATION
+            | WindowFlags::NO_RESIZE
+            | WindowFlags::NO_BRING_TO_FRONT_ON_FOCUS
+            | WindowFlags::NO_TITLE_BAR;
 
         // Zero rounding/border and remove padding for a clean host window
         let rounding = ui.push_style_var(StyleVar::WindowRounding(0.0));
@@ -78,7 +79,7 @@ impl Application for AppState {
 
         ui.dockspace()
             .main_viewport()
-            .layout(&self.windows.layout(), DockLayoutApply::Replace)
+            .layout(&self.windows.layout(), DockLayoutApply::IfMissing)
             .flags(dock_flags)
             .build()
             .map_err(|e| RunError::application(dear_app::ApplicationStage::Frame, e))?;
@@ -87,13 +88,14 @@ impl Application for AppState {
         border.end();
         rounding.end();
 
-        ui.window(&self.windows.sidebar).build(|| {
+        ui.window(&self.windows.sidebar).flags(win_flags).build(|| {
             ui.menu_item("sidebar!!");
         });
 
         ui.window(&self.windows.main)
             // .size([360.0, 180.0], Condition::FirstUseEver)
             // .opened(&mut self.open_button_win)
+            .flags(win_flags)
             .build(|| {
                 if ui.button("increase") {
                     self.count += 1;
@@ -105,6 +107,14 @@ impl Application for AppState {
             ui.window("count")
                 .size([360.0, 180.0], Condition::FirstUseEver)
                 .position([20.0, 200.0], Condition::FirstUseEver)
+                .opened(&mut self.open_count_win)
+                .build(|| {
+                    ui.text(self.count.to_string());
+                });
+
+            ui.window("count2")
+                .size([360.0, 180.0], Condition::FirstUseEver)
+                .position([200.0, 200.0], Condition::FirstUseEver)
                 .opened(&mut self.open_count_win)
                 .build(|| {
                     ui.text(self.count.to_string());
