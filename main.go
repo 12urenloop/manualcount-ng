@@ -79,9 +79,12 @@ func Loop(application *ui.Application) {
 	}
 	imgui.EndMainMenuBar()
 
-	imgui.InternalBeginViewportSideBar("statusbar", viewport, imgui.DirDown, 30, imgui.WindowFlagsNone)
-	imgui.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
-	imgui.End()
+	if imgui.InternalBeginViewportSideBar("statusbar", viewport, imgui.DirDown, 30, imgui.WindowFlagsNone) {
+		imgui.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
+		imgui.SameLine()
+		imgui.Text(fmt.Sprintf("| %d fps", application.Fps()))
+		imgui.End()
+	}
 
 	if settings.ShowDemoWindow {
 		imgui.ShowDemoWindowV(&settings.ShowDemoWindow)

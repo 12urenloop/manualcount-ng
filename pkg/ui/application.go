@@ -1,16 +1,20 @@
 package ui
 
 import (
+	"time"
+
 	igbackend "github.com/AllenDang/cimgui-go/backend"
 	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
 	"github.com/AllenDang/cimgui-go/imgui"
 )
 
 type Application struct {
-	Title     string
-	TargetFps uint
-	backend   igbackend.Backend[glfwbackend.GLFWWindowFlags]
-	initted   bool
+	Title             string
+	TargetFps         uint
+	backend           igbackend.Backend[glfwbackend.GLFWWindowFlags]
+	lastFrameTime     int64
+	lastFrameDuration int
+	initted           bool
 }
 
 func (a *Application) Init() error {
@@ -32,6 +36,9 @@ func (a *Application) Init() error {
 			runInit = false
 		}
 
+		a.lastFrameDuration = int(time.Now().UnixMicro() - a.lastFrameTime)
+		a.lastFrameTime = time.Now().UnixMicro()
+
 		a.backend.SetTargetFPS(a.TargetFps)
 		a.backend.SetWindowTitle(a.Title)
 	})
@@ -44,4 +51,8 @@ func (a *Application) Run(render func(*Application)) {
 		panic("Application.Run() called before Application.Init()!")
 	}
 	a.backend.Run(func() { render(a) })
+}
+
+func (a *Application) Fps() int {
+	return 1_000_000 / a.lastFrameDuration
 }
