@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/12urenloop/manualcount-ng/internal/state"
+	"github.com/12urenloop/manualcount-ng/internal/windows"
 	"github.com/AllenDang/cimgui-go/backend"
 	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
 	"github.com/AllenDang/cimgui-go/imgui"
@@ -12,16 +14,12 @@ import (
 
 var back backend.Backend[glfwbackend.GLFWWindowFlags]
 
-var showDemoWindow bool
-
 func init() {
 	// runtime.LockOSThread()
 }
 
 func main() {
 	fmt.Println("starting...")
-
-	showDemoWindow = false
 
 	back, _ = backend.CreateBackend(glfwbackend.NewGLFWBackend())
 	back.CreateWindow("manualcount-ng", 1200, 900)
@@ -35,44 +33,11 @@ func main() {
 
 var dockBuilt bool = false
 
-type window interface {
-	Title() string
-	Open() *bool
-	Render()
+var settings = state.Settings{
+	ShowDemoWindow: false,
 }
 
-type SettingsWindow struct {
-	open bool
-}
-
-func (s *SettingsWindow) Title() string {
-	return "settings"
-}
-
-func (s *SettingsWindow) Open() *bool {
-	return &s.open
-}
-
-func (s *SettingsWindow) Render() {
-	imgui.Checkbox("show demo window", &showDemoWindow)
-}
-
-type WindowShell struct {
-	window
-}
-
-func (w *WindowShell) Render() {
-	open := w.Open()
-	if !*open {
-		return
-	}
-	if imgui.BeginV(w.Title(), open, imgui.WindowFlagsNone) {
-		w.window.Render()
-		imgui.End()
-	}
-}
-
-var settingsWindow = WindowShell{&SettingsWindow{}}
+var settingsWindow = windows.SettingsWindow(&settings)
 
 func Loop() {
 	imgui.ClearSizeCallbackPool()
@@ -104,10 +69,10 @@ func Loop() {
 
 	if imgui.BeginMainMenuBar() {
 		if imgui.BeginMenu("file") {
-			imgui.Checkbox("show demo window", &showDemoWindow)
+			imgui.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
 			imgui.EndMenu()
 		}
-		imgui.MenuItemBoolPtr("settings", "", settingsWindow.Open())
+		imgui.MenuItemBoolPtr("settings", "", &settingsWindow.Open)
 	}
 	imgui.EndMainMenuBar()
 
@@ -115,12 +80,12 @@ func Loop() {
 	imgui.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
 	imgui.End()
 
-	if showDemoWindow {
-		imgui.ShowDemoWindowV(&showDemoWindow)
+	if settings.ShowDemoWindow {
+		imgui.ShowDemoWindowV(&settings.ShowDemoWindow)
 	}
 
 	if imgui.BeginV("teams", new(true), imgui.WindowFlagsNoMove) {
-		imgui.Checkbox("show demo window", &showDemoWindow)
+		imgui.Checkbox("show demo window", &settings.ShowDemoWindow)
 	}
 	imgui.End()
 
