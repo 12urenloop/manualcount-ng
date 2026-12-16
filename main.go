@@ -8,7 +8,7 @@ import (
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/internal/windows"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
-	"github.com/AllenDang/cimgui-go/imgui"
+	ig "github.com/AllenDang/cimgui-go/imgui"
 )
 
 func init() {
@@ -40,60 +40,60 @@ var settingsWindow = windows.Settings(&settings)
 var styleEditorWindow = windows.StyleEditor()
 
 func Loop(application *ui.Application) {
-	imgui.ClearSizeCallbackPool()
+	ig.ClearSizeCallbackPool()
 
 	application.FontSize = float32(settings.FontSize)
 
-	dockspaceId := imgui.IDStr("root dockspace")
-	viewport := imgui.MainViewport()
+	dockspaceId := ig.IDStr("root dockspace")
+	viewport := ig.MainViewport()
 
-	dockIdLeft := imgui.ID(200)
-	dockIdRight := imgui.ID(300)
+	dockIdLeft := ig.ID(200)
+	dockIdRight := ig.ID(300)
 	dockIdMain := dockspaceId
 
 	if !dockBuilt {
 		slog.Info("starting dock building")
-		imgui.InternalDockBuilderAddNodeV(dockspaceId, imgui.DockNodeFlagsNone)
-		imgui.InternalDockBuilderSetNodeSize(dockspaceId, viewport.Size())
-		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirLeft, .5, &dockIdLeft, &dockIdMain)
-		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirRight, .5, &dockIdRight, &dockIdMain)
-		imgui.InternalDockBuilderDockWindow("teams", dockIdLeft)
-		imgui.InternalDockBuilderDockWindow("log", dockIdRight)
-		imgui.InternalDockBuilderFinish(dockspaceId)
+		ig.InternalDockBuilderAddNodeV(dockspaceId, ig.DockNodeFlagsNone)
+		ig.InternalDockBuilderSetNodeSize(dockspaceId, viewport.Size())
+		ig.InternalDockBuilderSplitNode(dockIdMain, ig.DirLeft, .5, &dockIdLeft, &dockIdMain)
+		ig.InternalDockBuilderSplitNode(dockIdMain, ig.DirRight, .5, &dockIdRight, &dockIdMain)
+		ig.InternalDockBuilderDockWindow("teams", dockIdLeft)
+		ig.InternalDockBuilderDockWindow("log", dockIdRight)
+		ig.InternalDockBuilderFinish(dockspaceId)
 
 		dockBuilt = true
 	}
 
-	dockFlags := imgui.DockNodeFlagsNoDockingOverCentralNode |
-		imgui.DockNodeFlagsNoDockingSplit
+	dockFlags := ig.DockNodeFlagsNoDockingOverCentralNode |
+		ig.DockNodeFlagsNoDockingSplit
 
-	imgui.DockSpaceOverViewportV(dockspaceId, viewport, dockFlags, imgui.NewWindowClass())
+	ig.DockSpaceOverViewportV(dockspaceId, viewport, dockFlags, ig.NewWindowClass())
 
-	if imgui.BeginMainMenuBar() {
-		if imgui.BeginMenu("file") {
-			imgui.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
-			imgui.EndMenu()
+	if ig.BeginMainMenuBar() {
+		if ig.BeginMenu("file") {
+			ig.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
+			ig.EndMenu()
 		}
-		if imgui.BeginMenu("options") {
-			imgui.MenuItemBoolPtr("settings...", "", &settingsWindow.Open)
-			imgui.MenuItemBoolPtr("style editor...", "", &styleEditorWindow.Open)
-			if imgui.MenuItemBool("reset layout") {
+		if ig.BeginMenu("options") {
+			ig.MenuItemBoolPtr("settings...", "", &settingsWindow.Open)
+			ig.MenuItemBoolPtr("style editor...", "", &styleEditorWindow.Open)
+			if ig.MenuItemBool("reset layout") {
 				dockBuilt = false
 			}
-			imgui.EndMenu()
+			ig.EndMenu()
 		}
 	}
-	imgui.EndMainMenuBar()
+	ig.EndMainMenuBar()
 
-	if imgui.InternalBeginViewportSideBar("statusbar", viewport, imgui.DirDown, 30, imgui.WindowFlagsNone) {
-		imgui.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
-		imgui.SameLine()
-		imgui.Text(fmt.Sprintf("| %d fps", application.Fps()))
-		imgui.End()
+	if ig.InternalBeginViewportSideBar("statusbar", viewport, ig.DirDown, 30, ig.WindowFlagsNone) {
+		ig.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
+		ig.SameLine()
+		ig.Text(fmt.Sprintf("| %d fps", application.Fps()))
+		ig.End()
 	}
 
 	if settings.ShowDemoWindow {
-		imgui.ShowDemoWindowV(&settings.ShowDemoWindow)
+		ig.ShowDemoWindowV(&settings.ShowDemoWindow)
 	}
 
 	teamsWindow.Render()
