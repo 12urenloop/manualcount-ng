@@ -26,6 +26,7 @@ func (w *Window) Render() {
 	if !(w.NoClose || w.Open) {
 		return
 	}
+
 	var open *bool
 	if !w.NoClose {
 		open = &w.Open

@@ -74,7 +74,13 @@ func Loop() {
 			imgui.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
 			imgui.EndMenu()
 		}
-		imgui.MenuItemBoolPtr("settings", "", &settingsWindow.Open)
+		if imgui.BeginMenu("options") {
+			imgui.MenuItemBoolPtr("settings", "", &settingsWindow.Open)
+			if imgui.MenuItemBool("reset layout") {
+				dockBuilt = false
+			}
+			imgui.EndMenu()
+		}
 	}
 	imgui.EndMainMenuBar()
 
