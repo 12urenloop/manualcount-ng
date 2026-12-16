@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/12urenloop/manualcount-ng/internal/state"
@@ -72,6 +73,9 @@ func Loop(application *ui.Application) {
 	if ig.BeginMainMenuBar() {
 		if ig.BeginMenu("file") {
 			ig.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
+			if ig.InternalMenuItemEx("close", "x") {
+				os.Exit(0)
+			}
 			ig.EndMenu()
 		}
 		if ig.BeginMenu("options") {
