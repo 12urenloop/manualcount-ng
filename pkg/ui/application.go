@@ -10,6 +10,7 @@ import (
 
 type Application struct {
 	Title             string
+	FontSize          float32
 	TargetFps         uint
 	backend           igbackend.Backend[glfwbackend.GLFWWindowFlags]
 	lastFrameTime     int64
@@ -32,7 +33,9 @@ func (a *Application) Init() error {
 		if runInit {
 			io := imgui.CurrentIO()
 			io.SetConfigFlags(imgui.ConfigFlagsDockingEnable)
+			io.SetBackendFlags(imgui.BackendFlagsRendererHasTextures)
 			io.SetIniFilename("")
+			io.Fonts().AddFontDefaultVector()
 			runInit = false
 		}
 
@@ -41,6 +44,7 @@ func (a *Application) Init() error {
 
 		a.backend.SetTargetFPS(a.TargetFps)
 		a.backend.SetWindowTitle(a.Title)
+		imgui.CurrentStyle().SetFontSizeBase(a.FontSize)
 	})
 	a.initted = true
 	return nil

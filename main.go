@@ -21,6 +21,7 @@ func main() {
 	app := ui.Application{
 		Title:     "manualcount-ng",
 		TargetFps: 120,
+		FontSize:  16,
 	}
 	app.Init()
 	app.Run(Loop)
@@ -30,14 +31,18 @@ var dockBuilt bool = false
 
 var settings = state.Settings{
 	ShowDemoWindow: false,
+	FontSize:       16,
 }
 
 var teamsWindow = windows.Teams(&settings)
 var logWindow = windows.Log()
 var settingsWindow = windows.Settings(&settings)
+var styleEditorWindow = windows.StyleEditor()
 
 func Loop(application *ui.Application) {
 	imgui.ClearSizeCallbackPool()
+
+	application.FontSize = float32(settings.FontSize)
 
 	dockspaceId := imgui.IDStr("root dockspace")
 	viewport := imgui.MainViewport()
@@ -70,7 +75,8 @@ func Loop(application *ui.Application) {
 			imgui.EndMenu()
 		}
 		if imgui.BeginMenu("options") {
-			imgui.MenuItemBoolPtr("settings", "", &settingsWindow.Open)
+			imgui.MenuItemBoolPtr("settings...", "", &settingsWindow.Open)
+			imgui.MenuItemBoolPtr("style editor...", "", &styleEditorWindow.Open)
 			if imgui.MenuItemBool("reset layout") {
 				dockBuilt = false
 			}
@@ -93,4 +99,5 @@ func Loop(application *ui.Application) {
 	teamsWindow.Render()
 	logWindow.Render()
 	settingsWindow.Render()
+	styleEditorWindow.Render()
 }

@@ -29,6 +29,19 @@ func Settings(settings *state.Settings) ui.Window {
 		},
 		Open: false,
 		RenderContent: func() {
+			imgui.SeparatorText("general")
 			imgui.Checkbox("show demo window", &settings.ShowDemoWindow)
+
+			imgui.SeparatorText("appearance")
+			imgui.SliderInt("font size", &settings.FontSize, 1, 50)
 		}}
+}
+
+func StyleEditor() ui.Window {
+	return ui.Window{
+		Title: "style editor",
+		RenderContent: func() {
+			imgui.ShowStyleEditor()
+		},
+	}
 }
