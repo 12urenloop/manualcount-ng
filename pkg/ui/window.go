@@ -13,6 +13,8 @@ type Window struct {
 	NoClose       bool
 	Flags         imgui.WindowFlags
 	RenderContent func()
+	lastSize      imgui.Vec2
+	wasDocked     bool
 }
 
 func (w *Window) Render() {
@@ -30,6 +32,15 @@ func (w *Window) Render() {
 	}
 	if imgui.BeginV(title, open, w.Flags) {
 		w.RenderContent()
+
+		// restore window size when undocking
+		if w.wasDocked && !imgui.IsWindowDocked() {
+			imgui.SetWindowSizeVec2(w.lastSize)
+		}
+		if !imgui.IsWindowDocked() {
+			w.lastSize = imgui.WindowSize()
+		}
+		w.wasDocked = imgui.IsWindowDocked()
 	}
 	imgui.End()
 }
