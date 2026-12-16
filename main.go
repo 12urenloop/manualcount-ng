@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/AllenDang/cimgui-go/backend"
 	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
@@ -11,7 +12,6 @@ import (
 
 var back backend.Backend[glfwbackend.GLFWWindowFlags]
 
-// var back backend.Backend[sdlbackend.SDLWindowFlags]
 var showDemoWindow bool
 
 func init() {
@@ -24,7 +24,6 @@ func main() {
 	showDemoWindow = false
 
 	back, _ = backend.CreateBackend(glfwbackend.NewGLFWBackend())
-	// back, _ = backend.CreateBackend(sdlbackend.NewSDLBackend())
 	back.CreateWindow("manualcount-ng", 1200, 900)
 	back.SetTargetFPS(120)
 	back.Run(Loop)
@@ -50,8 +49,8 @@ func Loop() {
 		slog.Info("starting dock building")
 		imgui.InternalDockBuilderAddNodeV(dockspaceId, imgui.DockNodeFlagsNone)
 		imgui.InternalDockBuilderSetNodeSize(dockspaceId, viewport.Size())
-		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirLeft, .3, &dockIdLeft, &dockIdMain)
-		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirRight, .3, &dockIdRight, &dockIdMain)
+		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirLeft, .5, &dockIdLeft, &dockIdMain)
+		imgui.InternalDockBuilderSplitNode(dockIdMain, imgui.DirRight, .5, &dockIdRight, &dockIdMain)
 		imgui.InternalDockBuilderDockWindow("teams", dockIdLeft)
 		imgui.InternalDockBuilderDockWindow("log", dockIdRight)
 		imgui.InternalDockBuilderFinish(dockspaceId)
@@ -64,18 +63,29 @@ func Loop() {
 
 	imgui.DockSpaceOverViewportV(dockspaceId, viewport, dockFlags, imgui.NewWindowClass())
 
+	if imgui.BeginMainMenuBar() {
+		if imgui.BeginMenu("file") {
+			imgui.Checkbox("show demo window", &showDemoWindow)
+			imgui.EndMenu()
+		}
+		imgui.MenuItemBoolPtr("settings", "", &showDemoWindow)
+	}
+	imgui.EndMainMenuBar()
+
+	imgui.InternalBeginViewportSideBar("statusbar", viewport, imgui.DirDown, 30, imgui.WindowFlagsNone)
+	imgui.Text(fmt.Sprintf("time: %s", time.Now().Format(time.DateTime)))
+	imgui.End()
+
 	if showDemoWindow {
 		imgui.ShowDemoWindowV(&showDemoWindow)
 	}
 
-	// imgui.SetNextWindowDockIDV(dockIdLeft, imgui.CondAppearing)
 	if imgui.BeginV("teams", new(true), imgui.WindowFlagsNoMove) {
 		imgui.Checkbox("show demo window", &showDemoWindow)
 	}
 	imgui.End()
 
-	// imgui.SetNextWindowDockIDV(dockIdMain, imgui.CondAppearing)
-	if imgui.BeginV("log", new(true), imgui.WindowFlagsNone) {
+	if imgui.BeginV("log", new(true), imgui.WindowFlagsNoMove) {
 		imgui.BulletText("team 1")
 		imgui.BulletText("team 2")
 		imgui.BulletText("team 3")
