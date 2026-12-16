@@ -7,12 +7,9 @@ import (
 
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/internal/windows"
-	"github.com/AllenDang/cimgui-go/backend"
-	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
+	"github.com/12urenloop/manualcount-ng/pkg/ui"
 	"github.com/AllenDang/cimgui-go/imgui"
 )
-
-var back backend.Backend[glfwbackend.GLFWWindowFlags]
 
 func init() {
 	// runtime.LockOSThread()
@@ -21,14 +18,12 @@ func init() {
 func main() {
 	fmt.Println("starting...")
 
-	back, _ = backend.CreateBackend(glfwbackend.NewGLFWBackend())
-	back.CreateWindow("manualcount-ng", 1200, 900)
-	back.SetTargetFPS(120)
-	back.Run(Loop)
-
-	io := imgui.CurrentIO()
-	io.SetConfigFlags(imgui.ConfigFlagsDockingEnable)
-	io.SetIniFilename("")
+	app := ui.Application{
+		Title:     "manualcount-ng",
+		TargetFps: 120,
+	}
+	app.Init()
+	app.Run(Loop)
 }
 
 var dockBuilt bool = false
@@ -41,7 +36,7 @@ var teamsWindow = windows.Teams(&settings)
 var logWindow = windows.Log()
 var settingsWindow = windows.Settings(&settings)
 
-func Loop() {
+func Loop(application *ui.Application) {
 	imgui.ClearSizeCallbackPool()
 
 	dockspaceId := imgui.IDStr("root dockspace")
