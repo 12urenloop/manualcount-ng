@@ -35,6 +35,45 @@ func main() {
 
 var dockBuilt bool = false
 
+type window interface {
+	Title() string
+	Open() *bool
+	Render()
+}
+
+type SettingsWindow struct {
+	open bool
+}
+
+func (s *SettingsWindow) Title() string {
+	return "settings"
+}
+
+func (s *SettingsWindow) Open() *bool {
+	return &s.open
+}
+
+func (s *SettingsWindow) Render() {
+	imgui.Checkbox("show demo window", &showDemoWindow)
+}
+
+type WindowShell struct {
+	window
+}
+
+func (w *WindowShell) Render() {
+	open := w.Open()
+	if !*open {
+		return
+	}
+	if imgui.BeginV(w.Title(), open, imgui.WindowFlagsNone) {
+		w.window.Render()
+		imgui.End()
+	}
+}
+
+var settingsWindow = WindowShell{&SettingsWindow{}}
+
 func Loop() {
 	imgui.ClearSizeCallbackPool()
 
@@ -68,7 +107,7 @@ func Loop() {
 			imgui.Checkbox("show demo window", &showDemoWindow)
 			imgui.EndMenu()
 		}
-		imgui.MenuItemBoolPtr("settings", "", &showDemoWindow)
+		imgui.MenuItemBoolPtr("settings", "", settingsWindow.Open())
 	}
 	imgui.EndMainMenuBar()
 
@@ -91,4 +130,6 @@ func Loop() {
 		imgui.BulletText("team 3")
 	}
 	imgui.End()
+
+	settingsWindow.Render()
 }
