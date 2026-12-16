@@ -37,7 +37,9 @@ var settings = state.Settings{
 	ShowDemoWindow: false,
 }
 
-var settingsWindow = windows.SettingsWindow(&settings)
+var teamsWindow = windows.Teams(&settings)
+var logWindow = windows.Log()
+var settingsWindow = windows.Settings(&settings)
 
 func Loop() {
 	imgui.ClearSizeCallbackPool()
@@ -84,17 +86,7 @@ func Loop() {
 		imgui.ShowDemoWindowV(&settings.ShowDemoWindow)
 	}
 
-	if imgui.BeginV("teams", new(true), imgui.WindowFlagsNoMove) {
-		imgui.Checkbox("show demo window", &settings.ShowDemoWindow)
-	}
-	imgui.End()
-
-	if imgui.BeginV("log", new(true), imgui.WindowFlagsNoMove) {
-		imgui.BulletText("team 1")
-		imgui.BulletText("team 2")
-		imgui.BulletText("team 3")
-	}
-	imgui.End()
-
+	teamsWindow.Render()
+	logWindow.Render()
 	settingsWindow.Render()
 }

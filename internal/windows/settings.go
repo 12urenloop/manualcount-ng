@@ -9,7 +9,7 @@ import (
 	"github.com/AllenDang/cimgui-go/imgui"
 )
 
-func SettingsWindow(settings *state.Settings) ui.Window {
+func Settings(settings *state.Settings) ui.Window {
 	return ui.Window{
 		Title: "settings",
 		DisplayTitle: func() string {
