@@ -14,17 +14,17 @@ func Teams(settings *state.Settings) ui.Window {
 		NoClose: true,
 		Flags:   ig.WindowFlagsNoMove,
 		RenderContent: func() {
-			tableFlags := ig.TableFlagsSizingStretchProp |
+			tableFlags := ig.TableFlagsSizingFixedFit |
 				ig.TableFlagsRowBg |
-				ig.TableFlagsBordersOuter |
-				ig.TableFlagsBordersInnerV
-			if ig.BeginTableV("teams", 5, tableFlags, ig.NewVec2(-1, 0), -1) {
+				ig.TableFlagsBordersOuter
+			if ig.BeginTableV("teams", 6, tableFlags, ig.NewVec2(-1, 0), -1) {
 				ig.TableSetupScrollFreeze(0, 1)
-				ig.TableSetupColumnV("num", ig.TableColumnFlagsNone, .3, ig.IDStr("num"))
-				ig.TableSetupColumn("key")
-				ig.TableSetupColumn("name")
-				ig.TableSetupColumn("lap time")
-				ig.TableSetupColumn("last lap")
+				ig.TableSetupColumn("num ")
+				ig.TableSetupColumn("key ")
+				ig.TableSetupColumn("team name ")
+				ig.TableSetupColumn("lap time ")
+				ig.TableSetupColumn("last lap ")
+				ig.TableSetupColumn("laps")
 				ig.TableHeadersRow()
 
 				for i, team := range []string{"blandina", "vgk", "zeus", "antilopen", "wetenschappen"} {
@@ -32,13 +32,15 @@ func Teams(settings *state.Settings) ui.Window {
 					ig.TableSetColumnIndex(0)
 					ig.Text(fmt.Sprintf("%d", i))
 					ig.TableSetColumnIndex(1)
-					ig.Text("a")
+					ig.Text("A")
 					ig.TableSetColumnIndex(2)
-					ig.Text(team)
+					ig.Text(team + "  ")
 					ig.TableSetColumnIndex(3)
 					ig.Text("00:00")
 					ig.TableSetColumnIndex(4)
 					ig.Text("00:00:00")
+					ig.TableSetColumnIndex(5)
+					ig.Text(fmt.Sprintf("%d", 30-i/2))
 				}
 				ig.EndTable()
 			}
@@ -52,27 +54,36 @@ func Log() ui.Window {
 		NoClose: true,
 		Flags:   ig.WindowFlagsNoMove,
 		RenderContent: func() {
-			tableFlags := ig.TableFlagsSizingStretchProp |
+			tableFlags := ig.TableFlagsSizingFixedFit |
 				ig.TableFlagsRowBg |
 				ig.TableFlagsBordersOuter |
-				ig.TableFlagsBordersInnerV |
 				ig.TableFlagsScrollY
-			if ig.BeginTableV("teams", 3, tableFlags, ig.NewVec2(-1, 0), -1) {
+			if ig.BeginTableV("teams", 4, tableFlags, ig.NewVec2(-1, 0), -1) {
 				ig.TableSetupScrollFreeze(0, 1)
-				ig.TableSetupColumnV("num", ig.TableColumnFlagsNone, .3, ig.IDStr("num"))
-				ig.TableSetupColumn("name")
-				ig.TableSetupColumn("time")
+				ig.TableSetupColumn("num ")
+				ig.TableSetupColumn("name ")
+				ig.TableSetupColumn("time ")
+				ig.TableSetupColumn("actions")
 				ig.TableHeadersRow()
 
-				for range 50 {
+				for j := range 50 {
 					for i, team := range []string{"blandina", "vgk", "zeus", "blandina", "wetenschappen", "antilopen", "zeus", "vgk", "wetenschappen"} {
 						ig.TableNextRow()
+						if j == 49 && !(ig.IsWindowHoveredV(ig.HoveredFlagsAllowWhenBlockedByActiveItem)) {
+							ig.SetScrollHereY()
+						}
 						ig.TableSetColumnIndex(0)
 						ig.Text(fmt.Sprintf("%d", i))
 						ig.TableSetColumnIndex(1)
-						ig.Text(team)
+						ig.Text(team + "  ")
 						ig.TableSetColumnIndex(2)
 						ig.Text("00:00:00")
+						ig.TableSetColumnIndex(3)
+						ig.SelectableBoolV(fmt.Sprintf("##%d", 10*j+i), false, ig.SelectableFlagsSpanAllColumns|ig.SelectableFlagsAllowOverlap, ig.NewVec2(0, 0))
+						if ig.IsItemHoveredV(ig.HoveredFlagsAllowWhenBlockedByActiveItem) {
+							ig.SameLine()
+							ig.SmallButton("delete")
+						}
 					}
 				}
 				ig.EndTable()

@@ -19,10 +19,9 @@ func NewApp() App {
 		Ui: ui.Application{
 			Title:     "manualcount-ng",
 			TargetFps: 120,
-			FontSize:  16,
 		},
 		Settings: state.Settings{
-			FontSize: 16,
+			FontSize: 24,
 		},
 	}
 }
