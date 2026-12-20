@@ -1,0 +1,29 @@
+package models
+
+import "github.com/12urenloop/manualcount-ng/internal/types"
+
+type Teams struct {
+	Teams []types.Team
+}
+
+func TeamsExample() Teams {
+	return Teams{
+		Teams: []types.Team{
+			{Id: 1, Name: "Hilok"},
+			{Id: 2, Name: "VTK"},
+			{Id: 3, Name: "VLK"},
+			{Id: 4, Name: "VGK"},
+			{Id: 5, Name: "VEK + Moeder Lies"},
+			{Id: 6, Name: "Wetenschappen"},
+			{Id: 7, Name: "Hermes + Politeia"},
+			{Id: 8, Name: "VRG"},
+			{Id: 9, Name: "Blandina + Lombro"},
+			{Id: 11, Name: "VPPK"},
+			{Id: 12, Name: "LILA + VDK"},
+			{Id: 13, Name: "HILOK Ladies"},
+			{Id: 14, Name: "Antilopen"},
+			{Id: 15, Name: "HK"},
+			{Id: 16, Name: "SK Ghendt"},
+		},
+	}
+}

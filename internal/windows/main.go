@@ -5,15 +5,19 @@ import (
 	"os"
 	"time"
 
+	"github.com/12urenloop/manualcount-ng/internal/models"
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
 	ig "github.com/AllenDang/cimgui-go/imgui"
 )
 
 func Main(settings *state.Settings) func(*ui.Application) {
+	teamsModel := models.TeamsExample()
+	lapsModel := models.LapsExample(&teamsModel)
+
 	dockBuilt := false
-	teamsWindow := Teams(settings)
-	logWindow := Log()
+	teamsWindow := Teams(settings, &teamsModel)
+	logWindow := Log(lapsModel)
 	settingsWindow := Settings(settings)
 	styleEditorWindow := StyleEditor()
 
