@@ -15,6 +15,7 @@ func (a *AppState) NewLap(team *models.Team, timestamp time.Time) {
 		Deleted: false,
 	}
 	a.Laps = append(a.Laps, lap)
+	team.LastLapTime = &timestamp
 }
 
 func (*AppState) DeleteLap(lap *models.Lap) {

@@ -2,6 +2,7 @@ package windows
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
@@ -35,9 +36,23 @@ func Teams(state *state.AppState) ui.Window {
 				ig.TableSetColumnIndex(2)
 				ig.Text(team.Name + "  ")
 				ig.TableSetColumnIndex(3)
-				ig.Text("00:00")
+				{
+					t := team.TimeSinceLastLap()
+					if t == nil {
+						ig.Text("--:--.-")
+					} else {
+						ig.Text(fmt.Sprintf("%02d:%02d.%01d", int(t.Minutes()), int(t.Seconds())%60, int(t.Milliseconds()/100)%10))
+					}
+				}
 				ig.TableSetColumnIndex(4)
-				ig.Text("00:00:00")
+				{
+					t := team.LastLapTime
+					if t == nil {
+						ig.Text("--:--:--")
+					} else {
+						ig.Text(team.LastLapTime.Format(time.TimeOnly))
+					}
+				}
 				ig.TableSetColumnIndex(5)
 				ig.Text(fmt.Sprintf("%d", 30-i/2))
 			}
