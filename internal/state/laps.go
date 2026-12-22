@@ -6,6 +6,8 @@ import (
 	"github.com/12urenloop/manualcount-ng/internal/models"
 )
 
+type Laps []models.Lap
+
 func (a *AppState) NewLap(team *models.Team, timestamp time.Time) {
 	lap := models.Lap{
 		Team:    team,

@@ -1,7 +1,7 @@
 package gui
 
 import (
-	"math/rand/v2"
+	"log/slog"
 	"time"
 
 	"github.com/12urenloop/manualcount-ng/internal/state"
@@ -9,10 +9,14 @@ import (
 )
 
 func HandleKeyboard(state *state.AppState) {
-	teamsAmount := len(state.Teams)
-
-	if ig.IsKeyChordPressed(ig.KeyChord(ig.KeyA)) {
-		team := rand.IntN(teamsAmount)
-		state.NewLap(&state.Teams[team], time.Now())
+	for key, teamId := range state.Settings.KeyMap {
+		if ig.IsKeyChordPressed(ig.KeyChord(key)) {
+			team := state.GetTeamById(teamId)
+			if team == nil {
+				slog.Error("tried to find team with id that doesn't exist:", "id", teamId)
+				return
+			}
+			state.NewLap(team, time.Now())
+		}
 	}
 }

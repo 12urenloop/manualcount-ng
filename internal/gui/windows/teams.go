@@ -5,11 +5,14 @@ import (
 
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
+	"github.com/12urenloop/manualcount-ng/pkg/utils"
 	ig "github.com/AllenDang/cimgui-go/imgui"
 )
 
 func Teams(state *state.AppState) ui.Window {
 	render := func() {
+		teamKeys := utils.MapReverse(state.Settings.KeyMap)
+
 		tableFlags := ig.TableFlagsSizingFixedFit |
 			ig.TableFlagsRowBg |
 			ig.TableFlagsBordersOuter
@@ -28,7 +31,7 @@ func Teams(state *state.AppState) ui.Window {
 				ig.TableSetColumnIndex(0)
 				ig.Text(fmt.Sprintf("%d", team.Id))
 				ig.TableSetColumnIndex(1)
-				ig.Text("A")
+				ig.Text(ig.KeyName(teamKeys[team.Id]))
 				ig.TableSetColumnIndex(2)
 				ig.Text(team.Name + "  ")
 				ig.TableSetColumnIndex(3)
