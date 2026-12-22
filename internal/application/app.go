@@ -10,8 +10,8 @@ import (
 )
 
 type App struct {
-	Ui       ui.Application
-	Settings state.Settings
+	Ui    ui.Application
+	State state.AppState
 }
 
 func NewApp() App {
@@ -20,8 +20,10 @@ func NewApp() App {
 			Title:     "manualcount-ng",
 			TargetFps: 120,
 		},
-		Settings: state.Settings{
-			FontSize: 24,
+		State: state.AppState{
+			Settings: &state.Settings{
+				FontSize: 24,
+			},
 		},
 	}
 }
@@ -31,5 +33,7 @@ func (a *App) Run() {
 		slog.Error("app failed to start:", "err", err)
 		os.Exit(1)
 	}
-	a.Ui.Run(windows.Main(&a.Settings))
+
+	a.State.Main()
+	a.Ui.Run(windows.Main(&a.State))
 }

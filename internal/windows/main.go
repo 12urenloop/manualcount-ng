@@ -5,26 +5,23 @@ import (
 	"os"
 	"time"
 
-	"github.com/12urenloop/manualcount-ng/internal/models"
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
 	ig "github.com/AllenDang/cimgui-go/imgui"
 )
 
-func Main(settings *state.Settings) func(*ui.Application) {
-	teamsModel := models.TeamsExample()
-	lapsModel := models.LapsExample(&teamsModel)
+func Main(state *state.AppState) func(*ui.Application) {
+	teamsWindow := Teams(state)
+	logWindow := Laps(state)
+	settingsWindow := Settings(state.Settings)
+	styleEditorWindow := StyleEditor()
 
 	dockBuilt := false
-	teamsWindow := Teams(settings, &teamsModel)
-	logWindow := Log(lapsModel)
-	settingsWindow := Settings(settings)
-	styleEditorWindow := StyleEditor()
 
 	return func(application *ui.Application) {
 		ig.ClearSizeCallbackPool()
 
-		application.FontSize = float32(settings.FontSize)
+		application.FontSize = float32(state.Settings.FontSize)
 
 		dockspaceId := ig.IDStr("root dockspace")
 		viewport := ig.MainViewport()
@@ -52,7 +49,7 @@ func Main(settings *state.Settings) func(*ui.Application) {
 
 		if ig.BeginMainMenuBar() {
 			if ig.BeginMenu("file") {
-				ig.MenuItemBoolPtr("show demo window", "", &settings.ShowDemoWindow)
+				ig.MenuItemBoolPtr("show demo window", "", &state.Settings.ShowDemoWindow)
 				if ig.InternalMenuItemEx("close", "x") {
 					os.Exit(0)
 				}
@@ -76,8 +73,8 @@ func Main(settings *state.Settings) func(*ui.Application) {
 			ig.End()
 		}
 
-		if settings.ShowDemoWindow {
-			ig.ShowDemoWindowV(&settings.ShowDemoWindow)
+		if state.Settings.ShowDemoWindow {
+			ig.ShowDemoWindowV(&state.Settings.ShowDemoWindow)
 		}
 
 		teamsWindow.Render()
