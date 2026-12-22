@@ -46,11 +46,13 @@ func Laps(state *state.AppState) ui.Window {
 				ig.SameLine()
 				if ig.IsItemHoveredV(ig.HoveredFlagsAllowWhenBlockedByActiveItem) {
 					buttonText := "delete"
+					action := state.DeleteLap
 					if lap.Deleted {
 						buttonText = "restore"
+						action = state.RestoreLap
 					}
 					if ig.SmallButton(buttonText) {
-						state.Laps[i].Deleted = !lap.Deleted
+						action(&state.Laps[i])
 					}
 				} else {
 					if lap.Deleted {

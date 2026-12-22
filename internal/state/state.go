@@ -38,13 +38,9 @@ func (a *AppState) Main() {
 		for {
 			delay := rand.IntN(500) + 200
 			team := rand.IntN(teamsAmount)
-			lap := models.Lap{
-				Team:    &a.Teams[team],
-				Time:    time.Now(),
-				Deleted: false,
-			}
+
 			time.Sleep(time.Duration(delay) * time.Millisecond)
-			a.Laps = append(a.Laps, lap)
+			a.NewLap(&a.Teams[team], time.Now())
 		}
 	}()
 }
