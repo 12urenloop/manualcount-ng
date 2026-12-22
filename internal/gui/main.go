@@ -1,20 +1,22 @@
-package windows
+package gui
 
 import (
 	"fmt"
 	"os"
 	"time"
 
+	"github.com/12urenloop/manualcount-ng/internal/gui/windows"
 	"github.com/12urenloop/manualcount-ng/internal/state"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
 	ig "github.com/AllenDang/cimgui-go/imgui"
 )
 
-func Main(state *state.AppState) func(*ui.Application) {
-	teamsWindow := Teams(state)
-	logWindow := Laps(state)
-	settingsWindow := Settings(state.Settings)
-	styleEditorWindow := StyleEditor()
+// MainRenderLoop returns the main render loop
+func MainRenderLoop(state *state.AppState) func(*ui.Application) {
+	teamsWindow := windows.Teams(state)
+	logWindow := windows.Laps(state)
+	settingsWindow := windows.Settings(state.Settings)
+	styleEditorWindow := windows.StyleEditor()
 
 	dockBuilt := false
 
@@ -22,6 +24,8 @@ func Main(state *state.AppState) func(*ui.Application) {
 		ig.ClearSizeCallbackPool()
 
 		application.FontSize = float32(state.Settings.FontSize)
+
+		HandleKeyboard(state)
 
 		dockspaceId := ig.IDStr("root dockspace")
 		viewport := ig.MainViewport()

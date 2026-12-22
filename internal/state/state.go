@@ -1,9 +1,6 @@
 package state
 
 import (
-	"math/rand/v2"
-	"time"
-
 	"github.com/12urenloop/manualcount-ng/internal/models"
 )
 
@@ -31,16 +28,4 @@ func (a *AppState) Main() {
 		{Id: 15, Name: "HK"},
 		{Id: 16, Name: "SK Ghendt"},
 	}
-
-	teamsAmount := len(a.Teams)
-
-	go func() {
-		for {
-			delay := rand.IntN(500) + 200
-			team := rand.IntN(teamsAmount)
-
-			time.Sleep(time.Duration(delay) * time.Millisecond)
-			a.NewLap(&a.Teams[team], time.Now())
-		}
-	}()
 }

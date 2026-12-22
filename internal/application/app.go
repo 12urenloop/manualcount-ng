@@ -4,8 +4,8 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/12urenloop/manualcount-ng/internal/gui"
 	"github.com/12urenloop/manualcount-ng/internal/state"
-	"github.com/12urenloop/manualcount-ng/internal/windows"
 	"github.com/12urenloop/manualcount-ng/pkg/ui"
 )
 
@@ -35,5 +35,5 @@ func (a *App) Run() {
 	}
 
 	a.State.Main()
-	a.Ui.Run(windows.Main(&a.State))
+	a.Ui.Run(gui.MainRenderLoop(&a.State))
 }
