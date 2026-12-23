@@ -42,9 +42,14 @@ func Laps(state *state.AppState) ui.Window {
 				ig.EndDisabled()
 
 				ig.TableSetColumnIndex(3)
-				ig.SelectableBoolV(fmt.Sprintf("##%d", lap.Time.UnixMilli()), false, ig.SelectableFlagsSpanAllColumns|ig.SelectableFlagsAllowOverlap, ig.NewVec2(0, 0))
+				ig.SelectableBoolV(
+					fmt.Sprintf("##%d", lap.Time.UnixMilli()),
+					false,
+					ig.SelectableFlagsSpanAllColumns|ig.SelectableFlagsAllowOverlap|ig.SelectableFlagsDisabled,
+					ig.NewVec2(0, 0),
+				)
 				ig.SameLine()
-				if ig.IsItemHoveredV(ig.HoveredFlagsAllowWhenBlockedByActiveItem) {
+				if ig.IsItemHoveredV(ig.HoveredFlagsAllowWhenBlockedByActiveItem | ig.HoveredFlagsAllowWhenDisabled) {
 					buttonText := "delete"
 					action := state.DeleteLap
 					if lap.Deleted {
