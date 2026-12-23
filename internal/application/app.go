@@ -22,7 +22,7 @@ func NewApp() App {
 		},
 		State: state.AppState{
 			Settings: &state.Settings{
-				FontSize: 24,
+				FontSize: 20,
 			},
 		},
 	}

@@ -1,7 +1,9 @@
 package ui
 
 import (
+	_ "embed"
 	"time"
+	"unsafe"
 
 	igbackend "github.com/AllenDang/cimgui-go/backend"
 	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
@@ -18,7 +20,11 @@ type Application struct {
 	initted           bool
 }
 
+//go:embed font-light.ttf
+var fontData []byte
+
 func (a *Application) Init() error {
+	// glfwbackend.ForceX11()
 	backend, err := igbackend.CreateBackend(glfwbackend.NewGLFWBackend())
 	if err != nil {
 		return err
@@ -35,7 +41,17 @@ func (a *Application) Init() error {
 			io.SetConfigFlags(imgui.ConfigFlagsDockingEnable)
 			io.SetBackendFlags(imgui.BackendFlagsRendererHasTextures)
 			io.SetIniFilename("")
-			io.Fonts().AddFontDefaultVector()
+
+			// load embedded font, see https://github.com/AllenDang/cimgui-go/issues/303
+			fontptr := unsafe.Pointer(&fontData[0])
+			fontlen := int32(len(fontData))
+
+			fontCfg := imgui.NewFontConfig()
+			fontCfg.SetFontDataOwnedByAtlas(false)
+			fontCfg.SetFontData(uintptr(fontptr))
+			fontCfg.SetFontDataSize(fontlen)
+			io.Fonts().AddFont(fontCfg)
+
 			runInit = false
 		}
 
